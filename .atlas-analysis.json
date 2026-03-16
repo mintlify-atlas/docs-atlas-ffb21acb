@@ -1,0 +1,137 @@
+{
+  "projectType": "saas",
+  "projectName": "BidCo",
+  "projectDescription": "BidCo is a full-stack web platform for managing traditional and blind auctions, plus points-based raffles, built with Angular, Spring Boot, and PostgreSQL.",
+  "theme": "almond",
+  "primaryColor": "#DD0031",
+  "lightColor": "#FF6B6B",
+  "darkColor": "#9B0000",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart"]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/auctions",
+              "features/blind-auctions",
+              "features/raffles",
+              "features/bidding",
+              "features/user-accounts"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "guides/registration",
+              "guides/placing-bids",
+              "guides/creating-auctions",
+              "guides/profile-management"
+            ]
+          },
+          {
+            "group": "Admin Guide",
+            "pages": [
+              "admin/overview",
+              "admin/managing-raffles",
+              "admin/managing-experts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/overview"]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/users",
+              "api/auctions",
+              "api/bids",
+              "api/raffles",
+              "api/raffle-bids",
+              "api/comments",
+              "api/workers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Setup",
+            "pages": [
+              "development/local-setup",
+              "development/backend",
+              "development/frontend",
+              "development/database"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "development/architecture",
+              "development/tech-stack"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Traditional (open) auctions with real-time competitive bidding",
+    "Blind auctions where bids are hidden until the auction ends",
+    "Points-based raffle system for users to enter prize draws",
+    "JWT-based authentication for users, experts, and admins",
+    "Expert (Trabajador) comment system with estimated price valuations",
+    "User profile with privacy controls, balance management, and statistics",
+    "Admin dashboard for managing raffles and expert accounts",
+    "Category and filter-based auction/raffle browsing and search"
+  ],
+  "publicApiSurface": [
+    "POST /api/usuarios — Register a new user",
+    "POST /api/usuarios/login — Authenticate user, returns JWT token",
+    "GET /api/usuarios/{id} — Get user by ID",
+    "PUT /api/usuarios/{id} — Update user profile",
+    "PATCH /api/usuarios/{id}/password — Change password",
+    "GET /api/usuarios/{id}/privacidad — Get privacy settings",
+    "PUT /api/usuarios/{id}/privacidad — Update privacy settings",
+    "GET /api/usuarios/{id}/stats — Get user statistics",
+    "PATCH /api/usuarios/{id}/recargar-saldo — Top up user balance",
+    "POST /api/subastas — Create auction (multipart with image)",
+    "GET /api/subastas/{id} — Get auction by ID",
+    "PUT /api/subastas/final/{id} — Finalize auction and assign winner",
+    "GET /api/subastas/filtrar — Filter auctions by type (normal/blind)",
+    "GET /api/subastas/filtrar-creador — List auctions by creator",
+    "GET /api/subastas/filtro-normal — Filter normal auctions",
+    "GET /api/subastas/filtro-ciega — Filter blind auctions",
+    "GET /api/subastas/filtro-mis-subastas — Filter user's own auctions",
+    "GET /api/subastas/filtro-mis-pujas — Filter auctions user has bid on",
+    "GET /api/subastas/filtro-nombre — Search auctions by name",
+    "POST /api/pujas — Place a bid on an auction",
+    "GET /api/pujas/{id} — Get bid by ID",
+    "GET /api/pujas/mayor/{subastaId} — Get highest bid for an auction",
+    "GET /api/pujas/subastas-usuario/{usuarioId} — Get auctions a user bid on",
+    "POST /api/sorteos — Create a raffle",
+    "GET /api/sorteos — List all raffles",
+    "GET /api/sorteos/{id} — Get raffle by ID",
+    "PUT /api/sorteos/final/{id} — Finalize raffle and assign winner",
+    "GET /api/sorteos/filtro — Filter raffles",
+    "POST /api/pujas-sorteo — Enter a raffle with points",
+    "GET /api/comentarios — Get expert comments for an auction",
+    "POST /api/comentarios — Add expert comment with price estimate",
+    "POST /api/trabajadores — Register a worker/expert",
+    "POST /api/trabajadores/login — Authenticate worker, returns JWT token",
+    "GET /api/trabajadores/{id} — Get worker by ID"
+  ]
+}
