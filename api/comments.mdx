@@ -1,0 +1,96 @@
+---
+title: "Comments API"
+description: "Expert comment endpoints for auction item valuations."
+---
+
+Workers with an expert role can add valuation comments to auction items. These comments include an estimated price and appear in the auction detail response to help bidders make informed decisions.
+
+## Add expert comment
+
+`POST /api/comentarios`
+
+Adds an expert comment and price estimate to an auction.
+
+<Info>
+Only authenticated workers can post comments. Use the worker JWT token obtained from `POST /api/trabajadores/login`.
+</Info>
+
+### Request body
+
+<ParamField body="comentario" type="string" required>
+  The expert's comment text.
+</ParamField>
+
+<ParamField body="precioEstimado" type="number" required>
+  The expert's estimated value of the item (BigDecimal).
+</ParamField>
+
+<ParamField body="trabajadorId" type="number" required>
+  ID of the worker submitting the comment.
+</ParamField>
+
+<ParamField body="subastaId" type="number" required>
+  ID of the auction to comment on.
+</ParamField>
+
+### Response
+
+Returns a `ComentarioResponseDTO`.
+
+<ResponseField name="comentarioID" type="number">
+  Unique comment ID.
+</ResponseField>
+
+<ResponseField name="comentario" type="string">
+  The comment text.
+</ResponseField>
+
+<ResponseField name="precioEstimado" type="number">
+  Estimated item value provided by the expert.
+</ResponseField>
+
+<ResponseField name="fecha" type="string">
+  Timestamp when the comment was submitted.
+</ResponseField>
+
+<ResponseField name="trabajador" type="object">
+  The worker who submitted the comment.
+  <Expandable title="properties">
+    <ResponseField name="trabajadorId" type="number">Worker ID.</ResponseField>
+    <ResponseField name="nombreUsuario" type="string">Username.</ResponseField>
+    <ResponseField name="correoElectronico" type="string">Email address.</ResponseField>
+    <ResponseField name="rolTrabajador" type="boolean">`true` for admin, `false` for expert.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="subasta" type="object">
+  Summary of the auction the comment belongs to.
+  <Expandable title="properties">
+    <ResponseField name="subastaID" type="number">Auction ID.</ResponseField>
+    <ResponseField name="nombreArticulo" type="string">Item name.</ResponseField>
+    <ResponseField name="precioInicial" type="number">Starting price.</ResponseField>
+    <ResponseField name="fechaFinal" type="string">Auction end date.</ResponseField>
+    <ResponseField name="categoria" type="string">Item category.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/comentarios \
+  --header 'Authorization: Bearer <worker-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "comentario": "This is a genuine 1962 Omega Seamaster in excellent condition. The movement shows minimal wear.",
+    "precioEstimado": 2400.00,
+    "trabajadorId": 3,
+    "subastaId": 7
+  }'
+```
+
+</CodeGroup>
+
+## Viewing comments
+
+Comments are included in the auction detail response when you call `GET /api/subastas/{id}`. You do not need a separate request to retrieve comments for an auction.

@@ -1,0 +1,84 @@
+---
+title: "Tech stack"
+description: "Technologies used in BidCo and the rationale behind key choices."
+---
+
+## Frontend
+
+<Columns cols={2}>
+  <Card title="Angular 21+" icon="code">
+    Single-page application framework. Uses **standalone components** and the new `@if`/`@for` built-in control flow syntax, removing the need for `NgModule` declarations.
+  </Card>
+  <Card title="TypeScript" icon="file-code">
+    Statically typed superset of JavaScript. Catches type errors at compile time and improves editor tooling across the entire frontend codebase.
+  </Card>
+  <Card title="Pure CSS3" icon="paintbrush">
+    No CSS framework dependency. Styles are scoped per component using Angular's view encapsulation, keeping the bundle small.
+  </Card>
+  <Card title="Vercel" icon="triangle">
+    Zero-config deployment for Angular. Automatic deployments on every push to main. Serves the compiled SPA as static assets via a global CDN.
+  </Card>
+</Columns>
+
+## Backend
+
+<Columns cols={2}>
+  <Card title="Spring Boot 3.4.4" icon="leaf">
+    REST API framework for Java. Provides auto-configuration for JPA/Hibernate, Bean Validation (jakarta.validation), embedded Tomcat, and dependency injection.
+  </Card>
+  <Card title="Java 17" icon="coffee">
+    Long-term support JDK release. Required by Spring Boot 3.x. Brings records, sealed classes, and improved switch expressions.
+  </Card>
+  <Card title="Maven" icon="box">
+    Build tool and dependency manager. The `pom.xml` at the root of `backend/` defines all dependencies and plugin configuration.
+  </Card>
+  <Card title="Render" icon="cloud">
+    Backend hosting platform. Runs the Spring Boot JAR as a long-lived web service with environment variable injection for secrets.
+  </Card>
+</Columns>
+
+## Database and persistence
+
+<Columns cols={2}>
+  <Card title="PostgreSQL" icon="database">
+    Relational database. Stores all application data — users, auctions, bids, raffles, and comments. Chosen for its reliability and rich SQL feature set.
+  </Card>
+  <Card title="Aiven" icon="cloud">
+    Managed PostgreSQL cloud service. Handles backups, scaling, and connection pooling, so the team focuses on application code rather than infrastructure.
+  </Card>
+  <Card title="Spring Data JPA / Hibernate" icon="layers">
+    ORM layer that maps Java entities in `model/` to database tables. Repository interfaces provide query methods without writing SQL for common operations.
+  </Card>
+  <Card title="MapStruct 1.5.5" icon="arrows-left-right">
+    Compile-time DTO mapper. Generates all mapping code during the Maven build, eliminating boilerplate and avoiding runtime reflection overhead.
+  </Card>
+</Columns>
+
+## Security
+
+<Columns cols={2}>
+  <Card title="jjwt 0.11.5" icon="key">
+    Java JWT library (io.jsonwebtoken). Used in `JwtUtil` to sign tokens on login and validate them on every protected request.
+  </Card>
+  <Card title="jakarta.validation 3.0.2" icon="shield-check">
+    Bean Validation API. Annotations like `@NotBlank` and `@DecimalMin` on DTOs and entities enforce constraints at the controller layer, with errors handled centrally by `GlobalExceptionHandler`.
+  </Card>
+</Columns>
+
+## Full stack summary
+
+| Layer | Technology | Version |
+|---|---|---|
+| Frontend framework | Angular | 21+ |
+| Frontend language | TypeScript | — |
+| Backend framework | Spring Boot | 3.4.4 |
+| Backend language | Java | 17 |
+| Build tool | Maven | — |
+| Database | PostgreSQL | — |
+| Database hosting | Aiven | — |
+| ORM | Spring Data JPA / Hibernate | — |
+| DTO mapping | MapStruct | 1.5.5 |
+| Authentication | jjwt | 0.11.5 |
+| Validation | jakarta.validation | 3.0.2 |
+| Frontend deployment | Vercel | — |
+| Backend deployment | Render | — |

@@ -1,0 +1,85 @@
+---
+title: "Registration and login"
+description: "Create your BidCo account and sign in to start bidding."
+---
+
+BidCo requires an account to place bids, create auctions, and manage your balance. This page walks you through creating an account and signing in.
+
+## Create an account
+
+<Note>
+  Your **username** and **email address** must each be unique across all BidCo accounts. If either is already taken, you will see a validation error.
+</Note>
+
+<Steps>
+  <Step title="Go to the registration page">
+    Navigate to [bid-co.vercel.app/auction](https://bid-co.vercel.app/auction) and click **Register** in the top navigation bar. This takes you to `/register`.
+  </Step>
+
+  <Step title="Enter your credentials">
+    Fill in the following fields:
+
+    | Field | Description |
+    |---|---|
+    | `nombreUsuario` | Your unique username |
+    | `correoElectronico` | Your email address |
+    | `contraseña` | Your password |
+  </Step>
+
+  <Step title="Enter your address details">
+    Complete your address information:
+
+    | Field | Description |
+    |---|---|
+    | `pais` | Country |
+    | `ciudad` | City |
+    | `codigoPostal` | Postal code |
+    | `calle` | Street name |
+    | `numeroPiso` | Floor number |
+    | `letraPiso` | Floor letter (optional) |
+  </Step>
+
+  <Step title="Submit the form">
+    Click **Register**. A `POST /api/usuarios` request is submitted with your details. On success, you are redirected to the login page.
+  </Step>
+</Steps>
+
+<Tip>
+  Your starting balance is **0.00**. You must top up your balance before you can place a bid. Go to **My Profile → Balance** after logging in to add funds.
+</Tip>
+
+## Sign in
+
+<Steps>
+  <Step title="Go to the login page">
+    Navigate to `/login` or click **Login** in the navigation bar.
+  </Step>
+
+  <Step title="Enter your credentials">
+    Provide your `nombreUsuario` and `contraseña`. These are the same credentials you registered with.
+  </Step>
+
+  <Step title="Submit">
+    Click **Login**. BidCo sends a `POST /api/usuarios/login` request with your credentials:
+
+    ```json
+    {
+      "nombreUsuario": "your_username",
+      "contraseña": "your_password"
+    }
+    ```
+
+    On success, a JWT token is returned and stored locally in your browser. You are then redirected to the main auction listing.
+  </Step>
+</Steps>
+
+## What's next
+
+<Columns cols={2}>
+  <Card title="Top up your balance" icon="wallet" href="/guides/profile-management">
+    Add funds to your account so you can start bidding.
+  </Card>
+  <Card title="Place a bid" icon="gavel" href="/guides/placing-bids">
+    Learn how to bid on traditional auctions, blind auctions, and raffles.
+  </Card>
+</Columns>

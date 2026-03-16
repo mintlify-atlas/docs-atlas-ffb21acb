@@ -1,0 +1,57 @@
+---
+title: "Admin overview"
+description: "Overview of the BidCo admin dashboard, roles, and capabilities."
+---
+
+BidCo provides a worker management system with two distinct roles: **Admin** and **Expert/Moderator**. Each role has its own login entry point and a different set of capabilities within the platform.
+
+## Worker roles
+
+| Role | `rolTrabajador` value | Login route | Dashboard access |
+|---|---|---|---|
+| Admin | `false` | `/admin/login` | Full access to `/admin` dashboard |
+| Expert / Moderator | `true` | `/expert` | No dashboard access |
+
+<Info>
+The `rolTrabajador` field on the `Trabajador` model is a boolean. `false` means Admin; `true` means Expert/Moderator.
+</Info>
+
+## Logging in as an admin
+
+Navigate to `/admin/login` and enter your `nombreUsuario` (username) and `contraseña` (password). On success, the server returns a JWT and you are redirected to `/admin`.
+
+The `/admin` route and all sub-routes are protected by **AdminGuard**, which verifies your JWT on every navigation. Unauthenticated users are redirected back to `/admin/login`.
+
+```http
+POST /api/trabajadores/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin_user",
+  "contraseña": "secret"
+}
+```
+
+## Dashboard sections
+
+After login, you land on the main **Admin** dashboard at `/admin`. From here you can navigate to the two primary management areas.
+
+<Columns cols={2}>
+  <Card title="Raffles" icon="ticket" href="/admin/managing-raffles">
+    Create, monitor, and finalize raffles at `/admin/sorteo`.
+  </Card>
+  <Card title="Experts" icon="user-check" href="/admin/managing-experts">
+    Create and manage expert accounts at `/admin/expertos`.
+  </Card>
+</Columns>
+
+## Role capabilities
+
+| Capability | Admin | Expert / Moderator |
+|---|---|---|
+| Access `/admin` dashboard | Yes | No |
+| Create raffle | Yes | Yes (via API) |
+| Finalize raffle | Yes | No |
+| Create expert accounts | Yes | No |
+| Add valuation comments to auctions | No | Yes |
+| Provide `precio_estimado` on items | No | Yes |

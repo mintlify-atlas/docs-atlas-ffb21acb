@@ -1,0 +1,153 @@
+---
+title: "Database schema"
+description: "PostgreSQL schema for BidCo — tables, relationships, and seed data."
+---
+
+## Overview
+
+BidCo uses a **PostgreSQL** database hosted on [Aiven](https://aiven.io). The full schema is defined in `database.sql` at the repository root.
+
+<Note>
+  The `database.sql` file uses MySQL `AUTO_INCREMENT` syntax in some places, but the application targets PostgreSQL (Aiven). If you are running the schema manually, replace `AUTO_INCREMENT` with `SERIAL` or use `GENERATED ALWAYS AS IDENTITY` for primary keys.
+</Note>
+
+## Initializing the schema
+
+Connect to your PostgreSQL instance and run:
+
+```bash
+psql -h <AIVEN-HOST> -U <USERNAME> -d <DATABASE> -f database.sql
+```
+
+Or paste the contents of `database.sql` directly into your database client.
+
+## Tables
+
+### `usuario`
+
+Stores registered end-user accounts.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `usuario_id` | BIGINT | PK, auto-increment | |
+| `nombre_usuario` | VARCHAR | UNIQUE, NOT NULL | Display name / login |
+| `correo_electronico` | VARCHAR | UNIQUE, NOT NULL | Email address |
+| `contraseña` | VARCHAR | NOT NULL | Hashed password |
+| `saldo` | DECIMAL(10,2) | | Account balance |
+| `puntos` | INT | | Loyalty points for raffles |
+| `pais` | VARCHAR | | Country |
+| `ciudad` | VARCHAR | | City |
+| `codigo_postal` | VARCHAR | | Postal code |
+| `calle` | VARCHAR | | Street name |
+| `numero_piso` | INT | | Floor number |
+| `letra_piso` | VARCHAR(10) | | Floor letter/unit |
+| `privacidad_anonimo_pujas` | BOOLEAN | DEFAULT FALSE | Hide identity in bids |
+| `privacidad_estadisticas` | BOOLEAN | DEFAULT TRUE | Show statistics on profile |
+| `privacidad_perfil_visible` | BOOLEAN | DEFAULT TRUE | Public profile visibility |
+
+### `trabajador`
+
+Stores worker accounts (admins and experts).
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `trabajador_id` | BIGINT | PK, auto-increment | |
+| `nombre_usuario` | VARCHAR | UNIQUE, NOT NULL | |
+| `correo_electronico` | VARCHAR | UNIQUE, NOT NULL | |
+| `contraseña` | VARCHAR | NOT NULL | Hashed password |
+| `rol_trabajador` | BOOLEAN | NOT NULL | `false` = admin, `true` = expert |
+
+### `subasta`
+
+Stores auction listings (both traditional and blind).
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `subasta_id` | BIGINT | PK, auto-increment | |
+| `fecha_inicial` | DATE | | Auction start date |
+| `fecha_final` | DATE | | Auction end date |
+| `precio_inicial` | DECIMAL(10,2) | | Starting price |
+| `precio_final` | DECIMAL(10,2) | | Final sale price |
+| `subasta_normal` | BOOLEAN | | `true` = traditional, `false` = blind |
+| `nombre_articulo` | VARCHAR(255) | | Item name |
+| `descripcion` | TEXT | | Item description |
+| `imagen` | VARCHAR(255) | | Path to uploaded image |
+| `creador_id` | BIGINT | FK → `usuario` | User who created the listing |
+| `ganador_id` | BIGINT | | ID of the winning user |
+| `categoria` | VARCHAR(255) | | Item category |
+
+### `puja`
+
+Stores bids placed on auctions.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `puja_id` | BIGINT | PK, auto-increment | |
+| `fecha` | DATETIME | DEFAULT CURRENT_TIMESTAMP | Bid timestamp |
+| `importe` | DECIMAL(10,2) | | Bid amount |
+| `ganadora` | BOOLEAN | DEFAULT FALSE | Whether this bid won |
+| `usuario_id` | BIGINT | FK → `usuario` | User who placed the bid |
+| `subasta_id` | BIGINT | FK → `subasta` | Auction the bid belongs to |
+
+### `comentario`
+
+Stores expert appraisal comments on auction items.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `comentario_id` | BIGINT | PK, auto-increment | |
+| `comentario` | TEXT | | Comment body |
+| `precio_estimado` | DECIMAL(10,2) | | Expert estimated price |
+| `fecha` | DATETIME | | Comment timestamp |
+| `trabajador_id` | BIGINT | FK → `trabajador` | Expert who wrote the comment |
+| `subasta_id` | BIGINT | FK → `subasta` | Auction the comment belongs to |
+
+### `sorteo`
+
+Stores raffle listings.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `sorteo_id` | BIGINT | PK, auto-increment | |
+| `nombre_articulo` | VARCHAR(255) | | Item name |
+| `descripcion` | TEXT | | Item description |
+| `fecha_inicio` | DATE | | Raffle start date |
+| `fecha_fin` | DATE | | Raffle end date |
+| `puntos_necesarios` | INT | | Points required per entry |
+| `puntos_finales` | INT | DEFAULT 0 | Total points collected |
+| `trabajador_id` | BIGINT | FK → `trabajador` | Admin who created the raffle |
+| `ganador_id` | BIGINT | | ID of the winning user |
+| `imagen` | VARCHAR(255) | | Path to uploaded image |
+| `categoria` | VARCHAR(255) | | Item category |
+
+### `puja_sorteo`
+
+Stores raffle entries (point bids).
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `puja_sorteo_id` | BIGINT | PK, auto-increment | |
+| `fecha` | DATETIME | | Entry timestamp |
+| `puntos` | DECIMAL(10,2) | | Points spent on this entry |
+| `usuario_id` | BIGINT | FK → `usuario` | User who entered |
+| `sorteo_id` | BIGINT | FK → `sorteo` | Raffle the entry belongs to |
+
+## Relationships
+
+```
+usuario
+  ├── puja          (one usuario → many puja)
+  ├── subasta       (one usuario → many subasta, via creador_id)
+  └── puja_sorteo   (one usuario → many puja_sorteo)
+
+trabajador
+  ├── comentario    (one trabajador → many comentario)
+  └── sorteo        (one trabajador → many sorteo)
+
+subasta
+  ├── puja          (one subasta → many puja)
+  └── comentario    (one subasta → many comentario)
+
+sorteo
+  └── puja_sorteo   (one sorteo → many puja_sorteo)
+```

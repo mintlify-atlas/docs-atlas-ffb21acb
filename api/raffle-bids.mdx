@@ -1,0 +1,46 @@
+---
+title: "Raffle entries API"
+description: "Endpoints for entering raffles by spending points."
+---
+
+Users enter a raffle by spending points. Each entry deducts the required points from the user's balance and adds them to the raffle's total. When the raffle is finalized, a winner is drawn proportionally or at random from all entries.
+
+## Enter raffle
+
+`POST /api/pujas-sorteo`
+
+Submits an entry for a raffle. Points are deducted from the user's balance on success.
+
+<Note>
+The `puntos` value must be a multiple of the raffle's `puntosNecesarios`. The user must have sufficient points in their balance.
+</Note>
+
+### Request body
+
+<ParamField body="puntos" type="number" required>
+  Number of points to spend on this entry (BigDecimal). Must be a positive multiple of the raffle's required points per entry.
+</ParamField>
+
+<ParamField body="usuarioId" type="number" required>
+  ID of the user entering the raffle.
+</ParamField>
+
+<ParamField body="sorteoId" type="number" required>
+  ID of the raffle to enter.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/pujas-sorteo \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "puntos": 100,
+    "usuarioId": 42,
+    "sorteoId": 5
+  }'
+```
+
+</CodeGroup>

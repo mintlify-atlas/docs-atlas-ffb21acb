@@ -1,0 +1,136 @@
+---
+title: "User accounts"
+description: "Managing your BidCo account, balance, points, and privacy settings."
+---
+
+Your BidCo account stores your personal information, bidding currency (balance and points), and privacy preferences. You manage everything from the **/profile** page.
+
+## Registration
+
+To create an account, provide the following details:
+
+| Field | Description |
+|---|---|
+| `nombreUsuario` | Your display name on the platform |
+| `correoElectronico` | Email address (used for login) |
+| `contraseña` | Password |
+| `pais` | Country |
+| `ciudad` | City |
+| `codigoPostal` | Postal code |
+| `calle` | Street address |
+| `numeroPiso` | Floor number |
+| `letraPiso` | Floor letter/unit identifier |
+
+After registration, you receive a `saldo` (balance) starting value and a `puntos` (points) total of zero.
+
+## Authentication
+
+BidCo uses JWT authentication. When you log in, the server returns a token:
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "correoElectronico": "you@example.com",
+  "contraseña": "yourpassword"
+}
+```
+
+Include the token in the `Authorization` header for all authenticated requests:
+
+```http
+Authorization: Bearer <token>
+```
+
+## Balance and points
+
+Your account holds two independent currencies:
+
+<Tabs>
+  <Tab title="Balance (saldo)">
+    `saldo` is real monetary credit used to place bids on auctions.
+
+    - Deducted when you place a winning auction bid
+    - Can be topped up at any time via:
+
+    ```http
+    PATCH /api/usuarios/{id}/recargar-saldo
+    Authorization: Bearer <token>
+    Content-Type: application/json
+
+    {
+      "importe": 50.00
+    }
+    ```
+
+    Your current balance is shown on the **Profile → Personal info** page.
+  </Tab>
+  <Tab title="Points (puntos)">
+    `puntos` are earned through platform activity and spent on raffle entries.
+
+    - Accumulated automatically as you participate on the platform
+    - Deducted when you submit a raffle entry (`PujaSorteo`)
+    - Cannot be converted to balance or transferred to other users
+
+    Your current points total is shown on the **Profile → Personal info** page.
+  </Tab>
+</Tabs>
+
+<Warning>
+  Balance and points are not interchangeable. You cannot use `saldo` to enter raffles or `puntos` to place auction bids.
+</Warning>
+
+## Profile sections
+
+Your profile at **/profile** has three sub-sections:
+
+<Columns cols={3}>
+  <Card title="Personal info" icon="user" href="/guides/profile-management">
+    View and edit your name, email, address fields, balance, and points.
+  </Card>
+  <Card title="Privacy" icon="lock" href="/guides/profile-management">
+    Control who can see your bids, statistics, and profile.
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/guides/profile-management">
+    View your bidding history, win rate, and activity summary.
+  </Card>
+</Columns>
+
+## Privacy settings
+
+Navigate to **Profile → Privacy** to manage three independent toggles:
+
+| Setting | Field | Effect when enabled |
+|---|---|---|
+| Anonymous bids | `privacidadAnonimoPujas` | Your identity is hidden in bid histories across all auctions and raffles |
+| Hide statistics | `privacidadEstadisticas` | Other users cannot view your statistics |
+| Hide profile | `privacidadPerfilVisible` | Your profile is not visible to other users |
+
+All three settings are independent — enabling one does not affect the others.
+
+## Statistics
+
+BidCo tracks your platform activity and exposes it through a dedicated endpoint:
+
+```http
+GET /api/usuarios/{id}/stats
+Authorization: Bearer <token>
+```
+
+This returns a `StatsDTO` object containing aggregated activity data such as total bids placed, auctions won, and raffle entries submitted.
+
+<Note>
+  If you enable `privacidadEstadisticas`, other users calling this endpoint for your ID will receive a restricted response. Your own statistics are always accessible to you.
+</Note>
+
+## My auctions and my bids
+
+- **/my-auctions** — lists all auctions you created, with their current status and final prices
+- **/my-bids** — lists all auctions you have placed at least one bid on
+
+## Related pages
+
+- [Bidding system](/features/bidding) — how balance and points are spent
+- [Raffles](/features/raffles) — how points are earned and used
+- [Profile management](/guides/profile-management) — step-by-step guide to updating your account

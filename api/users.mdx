@@ -1,0 +1,419 @@
+---
+title: "Users API"
+description: "Endpoints for user registration, authentication, profile management, and privacy."
+---
+
+## Register user
+
+`POST /api/usuarios`
+
+Creates a new user account.
+
+### Request body
+
+<ParamField body="nombreUsuario" type="string" required>
+  Unique username.
+</ParamField>
+
+<ParamField body="correoElectronico" type="string" required>
+  Email address.
+</ParamField>
+
+<ParamField body="contraseña" type="string" required>
+  Password.
+</ParamField>
+
+<ParamField body="saldo" type="number">
+  Initial account balance (BigDecimal).
+</ParamField>
+
+<ParamField body="puntos" type="number">
+  Initial points.
+</ParamField>
+
+<ParamField body="pais" type="string">
+  Country.
+</ParamField>
+
+<ParamField body="ciudad" type="string">
+  City.
+</ParamField>
+
+<ParamField body="codigoPostal" type="string">
+  Postal code.
+</ParamField>
+
+<ParamField body="calle" type="string">
+  Street address.
+</ParamField>
+
+<ParamField body="numeroPiso" type="number">
+  Floor number.
+</ParamField>
+
+<ParamField body="letraPiso" type="string">
+  Floor letter/unit identifier.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/usuarios \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "alice",
+    "correoElectronico": "alice@example.com",
+    "contraseña": "secret123",
+    "pais": "Spain",
+    "ciudad": "Madrid"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Login
+
+`POST /api/usuarios/login`
+
+Authenticates a user and returns a JWT token.
+
+### Request body
+
+<ParamField body="nombreUsuario" type="string" required>
+  Username.
+</ParamField>
+
+<ParamField body="contraseña" type="string" required>
+  Password.
+</ParamField>
+
+### Response
+
+<ResponseField name="token" type="string">
+  JWT Bearer token. Pass this as `Authorization: Bearer <token>` on subsequent requests.
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/usuarios/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "alice",
+    "contraseña": "secret123"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get user by ID
+
+`GET /api/usuarios/{id}`
+
+Returns a user's public profile.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/usuarios/42 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Find user by username
+
+`GET /api/usuarios/buscar`
+
+Looks up a user by their username.
+
+### Query parameters
+
+<ParamField query="nombreUsuario" type="string" required>
+  The username to search for.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/usuarios/buscar?nombreUsuario=alice' \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Update user
+
+`PUT /api/usuarios/{id}`
+
+Updates an existing user's profile information.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+### Request body
+
+Accepts the same fields as `UsuarioUpdateDTO`. All fields are optional — only include the ones you want to update.
+
+<ParamField body="nombreUsuario" type="string">
+  New username.
+</ParamField>
+
+<ParamField body="correoElectronico" type="string">
+  New email address.
+</ParamField>
+
+<ParamField body="contraseña" type="string">
+  New password.
+</ParamField>
+
+<ParamField body="saldo" type="number">
+  Account balance.
+</ParamField>
+
+<ParamField body="puntos" type="number">
+  Points balance.
+</ParamField>
+
+<ParamField body="pais" type="string">
+  Country.
+</ParamField>
+
+<ParamField body="ciudad" type="string">
+  City.
+</ParamField>
+
+<ParamField body="codigoPostal" type="string">
+  Postal code.
+</ParamField>
+
+<ParamField body="calle" type="string">
+  Street address.
+</ParamField>
+
+<ParamField body="numeroPiso" type="number">
+  Floor number.
+</ParamField>
+
+<ParamField body="letraPiso" type="string">
+  Floor letter/unit identifier.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PUT \
+  --url http://localhost:8080/api/usuarios/42 \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "ciudad": "Barcelona",
+    "codigoPostal": "08001"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Change password
+
+`PATCH /api/usuarios/{id}/password`
+
+Changes the user's password. Requires the current password for verification.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="currentPassword" type="string" required>
+  The user's current password.
+</ParamField>
+
+<ParamField body="newPassword" type="string" required>
+  The new password to set.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PATCH \
+  --url http://localhost:8080/api/usuarios/42/password \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "currentPassword": "secret123",
+    "newPassword": "newSecret456"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get privacy settings
+
+`GET /api/usuarios/{id}/privacidad`
+
+Returns the user's current privacy settings.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="privacidadAnonimoPujas" type="boolean">
+  Whether the user's bids are shown anonymously.
+</ResponseField>
+
+<ResponseField name="privacidadEstadisticas" type="boolean">
+  Whether the user's statistics are visible to others.
+</ResponseField>
+
+<ResponseField name="privacidadPerfilVisible" type="boolean">
+  Whether the user's profile is publicly visible.
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/usuarios/42/privacidad \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Update privacy settings
+
+`PUT /api/usuarios/{id}/privacidad`
+
+Updates the user's privacy settings.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="privacidadAnonimoPujas" type="boolean" required>
+  Whether to show bids anonymously.
+</ParamField>
+
+<ParamField body="privacidadEstadisticas" type="boolean" required>
+  Whether to make statistics visible to others.
+</ParamField>
+
+<ParamField body="privacidadPerfilVisible" type="boolean" required>
+  Whether to make the profile publicly visible.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PUT \
+  --url http://localhost:8080/api/usuarios/42/privacidad \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "privacidadAnonimoPujas": true,
+    "privacidadEstadisticas": false,
+    "privacidadPerfilVisible": true
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get user statistics
+
+`GET /api/usuarios/{id}/stats`
+
+Returns aggregated statistics for a user.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+<Note>
+If the user has set `privacidadEstadisticas` to `false`, this endpoint may return restricted data depending on the requester.
+</Note>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/usuarios/42/stats \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Top up balance
+
+`PATCH /api/usuarios/{id}/recargar-saldo`
+
+Adds funds to a user's balance.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  User ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="cantidad" type="number" required>
+  Amount to add to the balance (BigDecimal).
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PATCH \
+  --url http://localhost:8080/api/usuarios/42/recargar-saldo \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "cantidad": 50.00
+  }'
+```
+
+</CodeGroup>

@@ -1,0 +1,106 @@
+---
+title: "Backend development"
+description: "Spring Boot REST API — structure, configuration, and development guide."
+---
+
+## Project structure
+
+The backend lives in the `backend/` directory and follows a standard layered architecture:
+
+| Package | Purpose |
+|---|---|
+| `controller/` | REST controllers that handle HTTP requests |
+| `service/contract/` | Service interfaces (contracts) |
+| `service/impl/` | Service implementations containing business logic |
+| `repository/` | Spring Data JPA repositories for database access |
+| `model/` | JPA entities mapped to database tables |
+| `dto/` | Data Transfer Objects organized by domain |
+| `mapper/` | MapStruct mappers for entity ↔ DTO conversion |
+| `config/` | Application configuration (`CorsConfig`, `JwtUtil`) |
+| `exception/` | `GlobalExceptionHandler` for centralized error handling |
+
+### Controllers
+
+Each controller handles a specific domain:
+
+- `SubastaController` — auction endpoints
+- `UsuarioController` — user account endpoints
+- `PujaController` — bid endpoints
+- `SorteoController` — raffle endpoints
+- `PujaSorteoController` — raffle bid endpoints
+- `ComentarioController` — expert comment endpoints
+- `TrabajadorController` — worker (expert/admin) endpoints
+- `AdminController` — admin-only operations
+
+## Configuration
+
+Application settings live in `backend/src/main/resources/application.properties`:
+
+```properties
+# Database
+spring.datasource.url=jdbc:postgresql://<AIVEN-HOST>:<PORT>/<DATABASE>
+spring.datasource.username=<USERNAME>
+spring.datasource.password=<PASSWORD>
+
+# JPA / Hibernate
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# File uploads
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=10MB
+```
+
+<Warning>
+  Never commit real credentials to version control. Use environment variables or a secrets manager in production.
+</Warning>
+
+## Building and running
+
+From the `backend/` directory:
+
+```bash
+# Build and run tests
+mvn clean install
+
+# Start the dev server
+mvn spring-boot:run
+```
+
+The API listens on `http://localhost:8080`.
+
+## File uploads
+
+Uploaded images are stored in the `/uploads` folder at the project root. Spring Boot serves them as static resources via `ResourceHandlerRegistry`, mapping the `/uploads/**` URL path to the local folder.
+
+When a user uploads an image during auction creation, the controller writes the file to `/uploads` and stores the relative path in the `imagen` column of the `subasta` or `sorteo` table.
+
+## JWT authentication
+
+`JwtUtil` (in `config/`) handles token generation and validation using **jjwt 0.11.5**:
+
+- **Generate token**: called after successful login; embeds the username and role as claims.
+- **Validate token**: called on protected endpoints to verify the signature and expiry.
+- **Extract claims**: retrieves username or role from an existing token.
+
+Tokens are sent in the `Authorization: Bearer <token>` header on every authenticated request.
+
+## CORS configuration
+
+`CorsConfig.java` allows cross-origin requests from:
+
+- `http://localhost:4200` — Angular dev server
+- The production Vercel URL — deployed frontend
+
+If you add a new frontend origin (e.g., a staging environment), add it to the allowed origins list in `CorsConfig`.
+
+## DTO mapping with MapStruct
+
+MapStruct (1.5.5) generates mapper implementations at compile time. Mappers live in the `mapper/` package and convert between JPA entities and DTOs without manual boilerplate.
+
+After changing an entity or DTO, run `mvn clean install` to regenerate the mapper implementations.
+
+## Exception handling
+
+`GlobalExceptionHandler` catches validation errors from jakarta.validation and other application exceptions, returning consistent JSON error responses with appropriate HTTP status codes.

@@ -1,0 +1,64 @@
+---
+title: "Introduction"
+description: "BidCo is a full-stack web platform for managing traditional and blind auctions, plus points-based raffles."
+---
+
+## What is BidCo?
+
+BidCo is a modern full-stack web application that brings together three distinct types of competitive events on a single platform:
+
+- **Traditional auctions** — Open bidding where all participants see the current highest bid and can outbid each other in real time.
+- **Blind auctions** — Sealed-bid auctions where participants submit bids without knowing what others have offered. The highest bid wins when the auction closes.
+- **Points-based raffles** — Users spend accumulated points to enter prize draws managed by platform experts.
+
+The platform is built with an Angular frontend, a Spring Boot REST API backend, and a PostgreSQL database, deployed on Vercel (frontend) and Render (backend).
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Traditional Auctions" icon="gavel" href="/features/auctions">
+    Compete openly with other bidders. Watch the price rise in real time and place the winning bid before the deadline.
+  </Card>
+  <Card title="Blind Auctions" icon="eye-slash" href="/features/blind-auctions">
+    Submit your best offer without seeing competitors' bids. Strategy matters more than speed.
+  </Card>
+  <Card title="Raffles" icon="ticket" href="/features/raffles">
+    Spend your earned points for a chance to win curated prizes. The more points you commit, the better your odds.
+  </Card>
+  <Card title="Expert Comments" icon="star" href="/features/user-accounts">
+    Certified platform experts provide estimated valuations and commentary on auction items.
+  </Card>
+  <Card title="User Profiles" icon="user" href="/features/user-accounts">
+    Manage your balance, track your bidding history, and control your privacy settings.
+  </Card>
+  <Card title="Admin Dashboard" icon="chart-bar" href="/admin/overview">
+    Administrators manage raffles, expert accounts, and platform operations from a dedicated panel.
+  </Card>
+</CardGroup>
+
+## How it works
+
+BidCo has three types of accounts, each with different capabilities:
+
+| Role | Description |
+|---|---|
+| **User** | Register, browse auctions and raffles, place bids, manage a balance and profile |
+| **Expert (Trabajador)** | Authenticated platform staff who leave valuations and comments on auction items; can also create raffles |
+| **Admin** | Full access to the admin dashboard; manages raffles and expert (Trabajador) accounts |
+
+## Getting started
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get BidCo running locally in under 10 minutes.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the REST API powering every feature of the platform.
+  </Card>
+  <Card title="User Guide" icon="book" href="/guides/registration">
+    Learn how to register, bid, and win as a BidCo user.
+  </Card>
+  <Card title="Development Setup" icon="wrench" href="/development/local-setup">
+    Full instructions for contributing to or self-hosting BidCo.
+  </Card>
+</CardGroup>

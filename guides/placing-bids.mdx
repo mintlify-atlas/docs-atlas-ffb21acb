@@ -1,0 +1,118 @@
+---
+title: "Placing bids"
+description: "How to bid on traditional auctions, blind auctions, and enter raffles."
+---
+
+BidCo supports three formats: traditional auctions with open bidding, blind auctions with sealed bids, and raffles that use points. The workflow differs slightly for each.
+
+<Warning>
+  Make sure your account balance is sufficient before placing a bid. If you win a traditional or blind auction, the winning amount is deducted from your balance. You can top up at **My Profile → Balance**.
+</Warning>
+
+<Tabs>
+  <Tab title="Traditional auction">
+    In a traditional auction, all bids are visible. You can see the current highest bid before submitting your own.
+
+    <Steps>
+      <Step title="Browse listings">
+        Go to `/auction` to see all active traditional auctions. Each card shows the item name, category, and current highest bid.
+      </Step>
+
+      <Step title="Open the item page">
+        Click an item to open its detail page at `/auction/product/:id`.
+      </Step>
+
+      <Step title="Check the current highest bid">
+        The page automatically fetches the current highest bid:
+
+        ```http
+        GET /api/pujas/mayor/{subastaId}
+        ```
+
+        Your bid must exceed this amount.
+      </Step>
+
+      <Step title="Enter your bid amount">
+        Type an amount in the **Your bid** field. The amount must be strictly greater than the current highest bid.
+      </Step>
+
+      <Step title="Submit your bid">
+        Click **Place bid**. BidCo sends the following request:
+
+        ```json
+        POST /api/pujas
+        {
+          "importe": 150.00,
+          "usuarioId": 42,
+          "subastaId": 7
+        }
+        ```
+
+        Your bid appears immediately in the bid history on the item page.
+      </Step>
+    </Steps>
+
+    When the auction closes, the highest bidder wins and the `importe` is deducted from their balance.
+  </Tab>
+
+  <Tab title="Blind auction">
+    In a blind auction, bids are sealed. You cannot see what other users have bid, so submit your best offer upfront.
+
+    <Steps>
+      <Step title="Browse listings">
+        Go to `/blind-auctions` to see all active blind auctions.
+      </Step>
+
+      <Step title="Open the item page">
+        Click an item to open its detail page at `/blind-auctions/product/:id`.
+      </Step>
+
+      <Step title="Enter your best offer">
+        Enter the maximum amount you are willing to pay in the **Your offer** field. Because bids are hidden, you will not see other participants' amounts before or after submitting.
+      </Step>
+
+      <Step title="Submit your offer">
+        Click **Place bid**. BidCo sends:
+
+        ```json
+        POST /api/pujas
+        {
+          "importe": 200.00,
+          "usuarioId": 42,
+          "subastaId": 15
+        }
+        ```
+      </Step>
+    </Steps>
+
+    When the auction closes, BidCo determines the highest sealed bid. The winner is notified and the amount is deducted from their balance.
+  </Tab>
+
+  <Tab title="Raffle">
+    Raffles use **points** rather than balance. You earn points through participation on the platform and spend them to enter raffles.
+
+    <Steps>
+      <Step title="Browse raffles">
+        Go to `/raffle` to see all active raffles.
+      </Step>
+
+      <Step title="Check the entry requirement">
+        Each raffle displays a minimum points threshold (`puntosNecesarios`). Your entry must be at or above this value.
+      </Step>
+
+      <Step title="Enter your points amount">
+        Enter the number of points you want to use in the **Points** field. A higher points entry may improve your chances.
+      </Step>
+
+      <Step title="Submit your entry">
+        Click **Enter raffle** to submit. Points are deducted from your account immediately on submission.
+      </Step>
+    </Steps>
+
+    The raffle winner is selected when the raffle closes. Check your results under **My Bids**.
+  </Tab>
+</Tabs>
+
+## Track your bids
+
+All your active and past bids are listed at `/my-bids`. You can see the auction name, your bid amount, current status, and whether you won.

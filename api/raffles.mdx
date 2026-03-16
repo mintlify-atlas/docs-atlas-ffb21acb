@@ -1,0 +1,227 @@
+---
+title: "Raffles API"
+description: "Endpoints for creating, browsing, and finalizing raffles."
+---
+
+Raffles let users spend points for a chance to win an item. A worker creates the raffle, users enter by spending points via the [Raffle entries API](/api/raffle-bids), and a worker finalizes it to draw a winner.
+
+## Create raffle
+
+`POST /api/sorteos`
+
+Creates a new raffle. Only workers can create raffles.
+
+### Request body
+
+<ParamField body="nombreArticulo" type="string" required>
+  Name of the item being raffled.
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Description of the raffle item.
+</ParamField>
+
+<ParamField body="fechaInicio" type="string" required>
+  Raffle start date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField body="fechaFin" type="string" required>
+  Raffle end date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField body="puntosNecesarios" type="number" required>
+  Points required per entry.
+</ParamField>
+
+<ParamField body="trabajadorId" type="number" required>
+  ID of the worker creating the raffle.
+</ParamField>
+
+<ParamField body="imagen" type="string">
+  Image URL for the raffle item.
+</ParamField>
+
+<ParamField body="categoria" type="string">
+  Item category.
+</ParamField>
+
+### Response
+
+Returns a `SorteoResponseDTO`.
+
+<ResponseField name="sorteoID" type="number">
+  Unique raffle ID.
+</ResponseField>
+
+<ResponseField name="nombreArticulo" type="string">
+  Item name.
+</ResponseField>
+
+<ResponseField name="descripcion" type="string">
+  Item description.
+</ResponseField>
+
+<ResponseField name="fechaInicio" type="string">
+  Start date.
+</ResponseField>
+
+<ResponseField name="fechaFin" type="string">
+  End date.
+</ResponseField>
+
+<ResponseField name="puntosNecesarios" type="number">
+  Points required per entry.
+</ResponseField>
+
+<ResponseField name="puntosFinales" type="number">
+  Total points collected from all entries.
+</ResponseField>
+
+<ResponseField name="imagen" type="string">
+  Item image URL.
+</ResponseField>
+
+<ResponseField name="categoria" type="string">
+  Item category.
+</ResponseField>
+
+<ResponseField name="ganador" type="number">
+  ID of the winning user. `null` until finalized.
+</ResponseField>
+
+<ResponseField name="trabajador" type="object">
+  The worker who created the raffle.
+  <Expandable title="properties">
+    <ResponseField name="trabajadorId" type="number">Worker ID.</ResponseField>
+    <ResponseField name="nombreUsuario" type="string">Username.</ResponseField>
+    <ResponseField name="correoElectronico" type="string">Email address.</ResponseField>
+    <ResponseField name="rolTrabajador" type="boolean">`true` for admin, `false` for expert.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/sorteos \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreArticulo": "Signed Football",
+    "descripcion": "Signed by the 2025 championship squad",
+    "fechaInicio": "2026-04-01",
+    "fechaFin": "2026-04-30",
+    "puntosNecesarios": 100,
+    "trabajadorId": 3,
+    "categoria": "Sports"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## List all raffles
+
+`GET /api/sorteos`
+
+Returns all raffles.
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/sorteos
+```
+
+</CodeGroup>
+
+---
+
+## Get raffle by ID
+
+`GET /api/sorteos/{id}`
+
+Returns a single raffle by its ID.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Raffle ID.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/sorteos/5
+```
+
+</CodeGroup>
+
+---
+
+## Finalize raffle
+
+`PUT /api/sorteos/final/{id}`
+
+Closes the raffle and randomly selects a winner from all entries.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Raffle ID to finalize.
+</ParamField>
+
+<Warning>
+This action is irreversible. Once finalized, a winner is assigned and no further entries can be submitted.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PUT \
+  --url http://localhost:8080/api/sorteos/final/5 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Filter raffles
+
+`GET /api/sorteos/filtro`
+
+Returns raffles matching the given filter criteria.
+
+### Query parameters (FiltroDTO)
+
+<ParamField query="categoria" type="string">
+  Filter by item category.
+</ParamField>
+
+<ParamField query="precioMin" type="number">
+  Minimum price threshold.
+</ParamField>
+
+<ParamField query="precioMax" type="number">
+  Maximum price threshold.
+</ParamField>
+
+<ParamField query="fechaInicio" type="string">
+  Filter raffles starting on or after this date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField query="fechaFin" type="string">
+  Filter raffles ending on or before this date (`YYYY-MM-DD`).
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/sorteos/filtro?categoria=Sports&fechaFin=2026-05-01'
+```
+
+</CodeGroup>

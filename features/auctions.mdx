@@ -1,0 +1,84 @@
+---
+title: "Traditional auctions"
+description: "Openly competitive auctions where all bids are visible and participants can outbid each other."
+---
+
+Traditional auctions on BidCo are open, competitive events where every bid is visible to all participants. The price rises as bidders compete, and the highest bid at closing wins the item.
+
+## How traditional auctions work
+
+A traditional auction has `subastaNormal` set to `true`. This means all bids placed on the auction are publicly visible — any participant can see the current highest bid and decide whether to outbid it.
+
+The auction runs between `fechaInicial` (start date) and `fechaFinal` (end date). Once the end date passes, the platform finalizes the auction and assigns a winner.
+
+## Auction lifecycle
+
+<Steps>
+  <Step title="Creation">
+    A user creates an auction by navigating to **/create-auction** and filling in the item details: name, description, starting price (`precioInicial`), category, image, and start/end dates. The auction is saved with `subastaNormal = true`.
+  </Step>
+  <Step title="Active bidding">
+    Once `fechaInicial` is reached, the auction appears on the **/auction** listing page. Participants can view item details, see the current highest bid, browse the full bidding history, and read expert comments. Any registered user can place a bid higher than the current price.
+  </Step>
+  <Step title="Finalization">
+    When `fechaFinal` passes, the auction is no longer open for bids. An administrator or automated process calls `PUT /api/subastas/final/{id}` to close the auction officially.
+  </Step>
+  <Step title="Winner assignment">
+    The finalization endpoint identifies the bid with the highest `importe` and sets its `ganadora` flag to `true`. The winning bidder's ID is stored in the auction's `ganador` field. The `precioFinal` is updated to reflect the winning amount.
+  </Step>
+</Steps>
+
+## What you see on an auction page
+
+Navigate to **/auction/product/:id** to view a specific auction. The page shows:
+
+- **Item details** — `nombreArticulo`, `descripcion`, category, and image
+- **Current price** — the highest `importe` from all bids placed so far
+- **Bidding history** — a chronological list of all bids (bidder identity depends on privacy settings)
+- **Time remaining** — countdown to `fechaFinal`
+- **Expert comments** — valuations and notes left by certified platform experts
+
+## Categories
+
+Each auction belongs to one of four categories:
+
+| Category | Description |
+|---|---|
+| `moda` | Fashion and apparel |
+| `tecnologia` | Technology and electronics |
+| `hogar` | Home and household items |
+| `juguetes` | Toys and games |
+
+## Filtering and search
+
+From the **/auction** listing page you can narrow results using the following filters:
+
+- **Category** — filter by `moda`, `tecnologia`, `hogar`, or `juguetes`
+- **Price range** — set a minimum and maximum `precioInicial`
+- **Date range** — filter by `fechaInicial` and `fechaFinal`
+- **Search by name** — use **/search** to find auctions by `nombreArticulo`
+
+## Finalization endpoint
+
+Calling `PUT /api/subastas/final/{id}` triggers auction closure:
+
+```http
+PUT /api/subastas/final/{id}
+Authorization: Bearer <token>
+```
+
+The endpoint:
+1. Finds the highest bid among all `Puja` records linked to the auction
+2. Sets that bid's `ganadora` to `true`
+3. Writes the winner's user ID to `ganador` on the `Subasta` record
+4. Updates `precioFinal` to the winning `importe`
+
+<Note>
+  Only administrators can call the finalization endpoint. Regular users cannot manually close auctions.
+</Note>
+
+## Related pages
+
+- [Blind auctions](/features/blind-auctions) — how sealed-bid auctions differ
+- [Bidding system](/features/bidding) — rules and mechanics for placing bids
+- [My auctions](/features/user-accounts) — manage the auctions you created

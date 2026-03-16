@@ -1,0 +1,86 @@
+---
+title: "Creating an auction"
+description: "List an item for sale through a traditional or blind auction."
+---
+
+Any logged-in user can list an item for auction. You choose whether the auction is open (traditional) or sealed (blind), set the starting price and schedule, and upload a photo.
+
+<Info>
+  **Traditional vs blind auction:**
+
+  - **Traditional (Normal):** All bids are publicly visible during the auction. Bidders can see the current highest bid and outbid each other in real time.
+  - **Blind:** Bids are sealed. Participants cannot see competing offers and must submit their best price upfront. The highest sealed bid wins when the auction closes.
+
+  Choose the format that best fits your item and the competition dynamic you want to create.
+</Info>
+
+## Create an auction
+
+<Steps>
+  <Step title="Go to the create auction page">
+    Navigate to `/create-auction`. You must be logged in — unauthenticated users are redirected to `/login`.
+  </Step>
+
+  <Step title="Enter item details">
+    Fill in the item information:
+
+    | Field | Description |
+    |---|---|
+    | `nombreArticulo` | Item name displayed on the listing |
+    | `descripcion` | Detailed description of the item |
+    | `precioInicial` | Starting price (decimal, e.g. `10.00`) |
+  </Step>
+
+  <Step title="Set the auction schedule">
+    Choose the start and end dates:
+
+    | Field | Description |
+    |---|---|
+    | `fechaInicial` | Date and time the auction opens for bids |
+    | `fechaFinal` | Date and time the auction closes |
+
+    The end date must be after the start date.
+  </Step>
+
+  <Step title="Select the auction type">
+    Under **Auction type**, choose one of:
+
+    - **Normal** — sets `subastaNormal: true`. Bids are visible to all participants.
+    - **Blind** — sets `subastaNormal: false`. Bids are sealed until the auction closes.
+  </Step>
+
+  <Step title="Choose a category">
+    Select one of the available categories from the `categoria` dropdown:
+
+    - `moda`
+    - `tecnologia`
+    - `hogar`
+    - `juguetes`
+  </Step>
+
+  <Step title="Upload an image">
+    Click **Choose file** and select a photo of your item. The image is uploaded as a `MultipartFile` alongside the form data. A clear, well-lit photo improves listing engagement.
+  </Step>
+
+  <Step title="Submit the listing">
+    Click **Create auction**. BidCo submits a `POST /api/subastas` request as `multipart/form-data` with all fields and the image. On success, your listing goes live.
+
+    - Traditional auctions appear at `/auction`
+    - Blind auctions appear at `/blind-auctions`
+  </Step>
+</Steps>
+
+## View your auctions
+
+All auctions you have created are listed at `/my-auctions`. From there you can monitor bids, check closing times, and see final results.
+
+## What's next
+
+<Columns cols={2}>
+  <Card title="Placing bids" icon="gavel" href="/guides/placing-bids">
+    See how bidders interact with your auction listing.
+  </Card>
+  <Card title="Profile management" icon="user" href="/guides/profile-management">
+    Update your seller profile and manage your balance.
+  </Card>
+</Columns>

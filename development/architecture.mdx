@@ -1,0 +1,78 @@
+---
+title: "Architecture"
+description: "Client-server architecture of BidCo — how the frontend, backend, and database interact."
+---
+
+## Overview
+
+BidCo uses a standard three-tier client-server architecture with a clear separation between frontend, backend, and data layers:
+
+```
+┌─────────────────────┐     HTTP / REST      ┌──────────────────────┐     JDBC      ┌──────────────┐
+│  Angular SPA        │  ──────────────────► │  Spring Boot API     │  ──────────► │  PostgreSQL  │
+│  (Vercel)           │  ◄──────────────────  │  (Render)            │  ◄──────────  │  (Aiven)     │
+└─────────────────────┘     JSON responses    └──────────────────────┘               └──────────────┘
+```
+
+- The **frontend** is a single-page application served from Vercel.
+- The **backend** is a stateless REST API running on Render.
+- The **database** is a managed PostgreSQL instance on Aiven.
+
+## Typical request lifecycle
+
+<Steps>
+  <Step title="User action in the browser">
+    The user interacts with an Angular component (e.g., clicks **Place bid**). The component calls a method on an Angular service such as `auction.service.ts`.
+  </Step>
+
+  <Step title="Angular service makes an HTTP call">
+    The service constructs an HTTP request to `/api/pujas` using Angular's `HttpClient`. The `Authorization: Bearer <token>` header is attached from the JWT stored in `localStorage`.
+
+    In development, `proxy.conf.json` rewrites `/api/*` → `http://localhost:8080/api/*`. In production, `environment.ts` points directly to the Render backend URL.
+  </Step>
+
+  <Step title="Spring Boot controller receives the request">
+    The matching controller method (e.g., `PujaController.createPuja()`) receives the request, validates input with jakarta.validation annotations, and delegates to the service layer.
+  </Step>
+
+  <Step title="Service layer applies business logic">
+    The service implementation (in `service/impl/`) runs business rules — e.g., checking that the bid amount exceeds the current highest bid — then calls the repository.
+  </Step>
+
+  <Step title="Repository queries the database">
+    A Spring Data JPA repository interface executes the SQL query against the Aiven PostgreSQL instance and returns an entity.
+  </Step>
+
+  <Step title="Response returns to the client">
+    The service maps the entity to a DTO using MapStruct, the controller serializes it to JSON, and the response travels back to the Angular service. The component updates the UI reactively.
+  </Step>
+</Steps>
+
+## JWT authentication flow
+
+1. The user submits credentials to `POST /api/auth/login`.
+2. `JwtUtil` generates a signed JWT containing the username and role.
+3. The frontend stores the token in `localStorage`.
+4. Every subsequent request includes the token in the `Authorization` header.
+5. The backend validates the token signature and expiry on each protected endpoint.
+
+## File upload flow
+
+1. The user selects an image in the auction creation form.
+2. `create-auction.service.ts` sends a `multipart/form-data` POST request.
+3. The Spring Boot controller receives the `MultipartFile`, writes it to the `/uploads` folder at the project root, and stores the relative path in the database.
+4. The static resource handler maps `/uploads/**` to the filesystem folder, so the Angular app can reference images directly by URL.
+
+## Deployment topology
+
+<Columns cols={3}>
+  <Card title="Frontend" icon="globe">
+    Deployed on **Vercel**. Each push to the main branch triggers an automatic build and deployment. The production API URL is set in `environment.ts`.
+  </Card>
+  <Card title="Backend" icon="server">
+    Deployed on **Render**. The Spring Boot JAR runs as a web service. Environment variables hold database credentials and JWT secrets.
+  </Card>
+  <Card title="Database" icon="database">
+    Managed **PostgreSQL** on **Aiven**. The Aiven connection string is provided as a `JDBC_URL` environment variable to the Render service.
+  </Card>
+</Columns>

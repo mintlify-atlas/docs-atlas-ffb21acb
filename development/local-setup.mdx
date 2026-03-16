@@ -1,0 +1,72 @@
+---
+title: "Local setup"
+description: "Run BidCo locally with both backend and frontend services."
+---
+
+## Prerequisites
+
+Before you start, make sure you have the following installed:
+
+- **Node.js** (LTS) and **npm**
+- **Angular CLI**: `npm install -g @angular/cli`
+- **JDK 17** or later
+- **Maven**
+- **Git**
+- Access to a PostgreSQL database (or the Aiven credentials from the project team)
+
+## Clone the repository
+
+```bash
+git clone https://github.com/Ivanlaguna511/BidCo.git
+cd BidCo
+```
+
+## Setup steps
+
+<Note>
+  Start the backend before the frontend. The Angular dev server proxies `/api/*` requests to `localhost:8080`, so the backend must be running first.
+</Note>
+
+<Steps>
+  <Step title="Configure the backend">
+    Open `backend/src/main/resources/application.properties` and fill in your database credentials:
+
+    ```properties
+    spring.datasource.url=jdbc:postgresql://<AIVEN-HOST>:<PORT>/<DATABASE>
+    spring.datasource.username=<USERNAME>
+    spring.datasource.password=<PASSWORD>
+    ```
+
+    Replace `<AIVEN-HOST>`, `<PORT>`, `<DATABASE>`, `<USERNAME>`, and `<PASSWORD>` with the values provided by your team or your own Aiven instance.
+  </Step>
+
+  <Step title="Run the backend">
+    From the `backend/` directory, build and start the Spring Boot application:
+
+    ```bash
+    cd backend
+    mvn clean install
+    mvn spring-boot:run
+    ```
+
+    The backend starts on `http://localhost:8080`. You should see Spring Boot startup logs ending with `Started BidcoApplication`.
+  </Step>
+
+  <Step title="Run the frontend">
+    From the `frontend/` directory, install dependencies and start the Angular dev server:
+
+    ```bash
+    cd frontend
+    npm install
+    ng serve
+    ```
+
+    The Angular CLI compiles the app and serves it on `http://localhost:4200`.
+  </Step>
+
+  <Step title="Open the app">
+    Navigate to [http://localhost:4200](http://localhost:4200) in your browser. You should see the BidCo homepage.
+
+    API calls from the frontend are automatically forwarded to `http://localhost:8080` via the proxy configuration in `proxy.conf.json`.
+  </Step>
+</Steps>

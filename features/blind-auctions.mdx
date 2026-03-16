@@ -1,0 +1,67 @@
+---
+title: "Blind auctions"
+description: "Sealed-bid auctions where participants submit bids without knowing competitors' offers."
+---
+
+Blind auctions give every participant an equal information position. Because no one can see what others have bid, the outcome rewards genuine valuation over reactive counter-bidding.
+
+## How blind auctions differ from traditional auctions
+
+The only structural difference between a blind auction and a traditional auction is the `subastaNormal` flag:
+
+| Field | Traditional auction | Blind auction |
+|---|---|---|
+| `subastaNormal` | `true` | `false` |
+| Bids visible during auction | Yes | No |
+| Bids visible after finalization | Yes | Yes |
+| Winner determination | Highest bid | Highest bid |
+
+With `subastaNormal = false`, the platform hides all bid amounts and bidder identities from other participants while the auction is active. The current price shown on the listing is the `precioInicial` (starting price), not the current highest bid.
+
+Blind auctions appear on the **/blind-auctions** listing page, and individual item pages are at **/blind-auctions/product/:id**.
+
+## Why blind auctions exist
+
+Open auctions are vulnerable to two behaviours that distort prices:
+
+- **Sniping** — placing a winning bid in the final seconds, preventing others from responding
+- **Reactive bidding** — incrementally outbidding competitors rather than bidding based on the item's real value
+
+Blind auctions remove both incentives. Because you cannot see other bids, there is no advantage in waiting until the last moment, and no counter to make after seeing a competitor's amount.
+
+## Bidding process
+
+The bidding process for a blind auction follows the same mechanics as a traditional auction, but you commit to a single amount without live feedback:
+
+1. Open the auction at **/blind-auctions/product/:id**
+2. Review the item details: `nombreArticulo`, `descripcion`, category, starting price, and expert comments
+3. Decide on the maximum you are willing to pay
+4. Submit your bid — this creates a `Puja` record with your `importe`, `pujador`, and a timestamp
+5. Wait for the auction to reach `fechaFinal`
+
+You can submit multiple bids on the same blind auction, but only the highest one is considered during finalization.
+
+<Tip>
+  Commit your true maximum value. In a blind auction, bidding below your actual limit only increases the risk that a competitor wins by a small margin. There is no opportunity to adjust once bids are revealed.
+</Tip>
+
+## Finalization
+
+Blind auction finalization uses the same endpoint and logic as traditional auctions:
+
+```http
+PUT /api/subastas/final/{id}
+Authorization: Bearer <token>
+```
+
+On finalization:
+- All bids are revealed
+- The highest `importe` wins
+- That bid's `ganadora` flag is set to `true`
+- The winning user ID is written to `ganador` on the `Subasta` record
+- `precioFinal` is set to the winning amount
+
+## Related pages
+
+- [Traditional auctions](/features/auctions) — open, visible bidding
+- [Bidding system](/features/bidding) — rules and mechanics for placing bids

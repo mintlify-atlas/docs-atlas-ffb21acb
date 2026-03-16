@@ -1,0 +1,141 @@
+---
+title: "Profile management"
+description: "Update your personal details, manage privacy, top up your balance, and track your statistics."
+---
+
+Your BidCo profile controls your personal information, what other users can see about you, your available balance, and your bidding statistics.
+
+<Tabs>
+  <Tab title="Personal info">
+    Go to `/profile/mis-datos` to view and edit your account details.
+
+    ## Editable fields
+
+    The following fields can be updated and are sent to `PUT /api/usuarios/{id}`:
+
+    | Field | Description |
+    |---|---|
+    | `nombreUsuario` | Your display username (must remain unique) |
+    | `correoElectronico` | Your email address (must remain unique) |
+    | `pais` | Country |
+    | `ciudad` | City |
+    | `codigoPostal` | Postal code |
+    | `calle` | Street name |
+    | `numeroPiso` | Floor number |
+    | `letraPiso` | Floor letter |
+
+    Click **Save changes** after editing any field.
+
+    ## Change your password
+
+    <Steps>
+      <Step title="Open the password section">
+        Scroll to the **Change password** section on the `/profile/mis-datos` page.
+      </Step>
+
+      <Step title="Enter your current and new password">
+        Provide your current password for verification, then enter and confirm your new password.
+      </Step>
+
+      <Step title="Submit">
+        Click **Update password**. BidCo sends:
+
+        ```json
+        PATCH /api/usuarios/{id}/password
+        {
+          "currentPassword": "old_password",
+          "newPassword": "new_password"
+        }
+        ```
+
+        If the current password is incorrect, the request is rejected.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Privacy">
+    Go to `/profile/privacidad` to control what other users can see about you. Changes are saved with `PUT /api/usuarios/{id}/privacidad`.
+
+    <Info>
+      Default settings when you register:
+
+      - **Anonymous bids** — OFF (your name is visible on bids)
+      - **Hide statistics** — OFF (your win/loss record is visible)
+      - **Hide profile** — OFF (your profile is visible to other users)
+    </Info>
+
+    ## Privacy options
+
+    **Anonymous bids** (`privacidadAnonimoPujas`)
+
+    When enabled, your username is hidden from other users on the bid history of any auction. Your own bid list at `/my-bids` is not affected.
+
+    ---
+
+    **Hide statistics** (`privacidadEstadisticas`)
+
+    When enabled, other users cannot view your win/loss record, bid counts, or points history from your public profile. Your own statistics at `/profile/estadisticas` remain visible to you.
+
+    ---
+
+    **Hide profile** (`privacidadPerfilVisible`)
+
+    When enabled, your profile page is not visible to other users. They will see a message indicating the profile is private.
+
+    ---
+
+    Toggle each option and click **Save privacy settings** to apply your preferences.
+  </Tab>
+
+  <Tab title="Balance and stats">
+    ## Top up your balance
+
+    Your balance is used to fund winning bids. Navigate to `/profile/estadisticas` and find the **Wallet** section.
+
+    <Steps>
+      <Step title="Open the wallet section">
+        On the balance card, click **Top up**.
+      </Step>
+
+      <Step title="Enter an amount">
+        Enter the amount you want to add to your account in the **Amount** field. The value must be a positive decimal (e.g. `50.00`).
+      </Step>
+
+      <Step title="Confirm">
+        Click **Add funds**. BidCo sends:
+
+        ```json
+        PATCH /api/usuarios/{id}/recargar-saldo
+        {
+          "cantidad": 50.00
+        }
+        ```
+
+        Your updated balance is reflected immediately.
+      </Step>
+    </Steps>
+
+    ## Statistics
+
+    Your statistics are available at `/profile/estadisticas` and are fetched from `GET /api/usuarios/{id}/stats`. The following data is shown:
+
+    <Columns cols={2}>
+      <Card title="Bid history" icon="clock">
+        A log of every bid you have placed, including amount, auction, and outcome.
+      </Card>
+      <Card title="Wins" icon="trophy">
+        Total auctions and raffles you have won, along with the winning amounts.
+      </Card>
+      <Card title="Points" icon="star">
+        Points accumulated through platform participation. Points are spent when entering raffles.
+      </Card>
+      <Card title="Balance" icon="wallet">
+        Your current available balance for placing bids.
+      </Card>
+    </Columns>
+
+    <Note>
+      If you have enabled **Hide statistics** in your privacy settings, other users cannot see this data — but it remains fully visible to you.
+    </Note>
+  </Tab>
+</Tabs>

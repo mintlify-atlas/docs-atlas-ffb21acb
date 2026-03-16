@@ -1,0 +1,91 @@
+---
+title: "Managing raffles"
+description: "Create, monitor, and finalize raffles from the admin dashboard."
+---
+
+The **Raffles** section at `/admin/sorteo` lets you create new raffles, monitor participant entries, and finalize a raffle to assign a winner.
+
+## Creating a raffle
+
+<Steps>
+  <Step title="Navigate to the raffles page">
+    From the **Admin** dashboard, click **Sorteo** in the sidebar or go directly to `/admin/sorteo`.
+  </Step>
+
+  <Step title="Open the create form">
+    Click **Create raffle**. A form appears with the following fields.
+
+    | Field | Description |
+    |---|---|
+    | `nombreArticulo` | Name of the item being raffled |
+    | `descripcion` | Detailed description of the item |
+    | `fechaInicio` | Raffle start date and time |
+    | `fechaFin` | Raffle end date and time |
+    | `puntosNecesarios` | Minimum points a user needs to enter |
+    | `categoria` | Category for the raffle |
+    | `imagen` | Image of the item |
+
+    The `trabajadorId` field is set automatically to your logged-in worker ID.
+  </Step>
+
+  <Step title="Submit the form">
+    Click **Save**. The dashboard sends the following request:
+
+    ```http
+    POST /api/sorteos
+    Authorization: Bearer <token>
+    Content-Type: application/json
+
+    {
+      "nombreArticulo": "Vintage watch",
+      "descripcion": "A rare 1960s mechanical watch in excellent condition.",
+      "fechaInicio": "2026-04-01T10:00:00",
+      "fechaFin": "2026-04-15T23:59:59",
+      "puntosNecesarios": 100,
+      "categoria": "Collectibles",
+      "trabajadorId": 3,
+      "imagen": "https://example.com/images/watch.jpg"
+    }
+    ```
+
+    The new raffle appears in the list once the request succeeds.
+  </Step>
+</Steps>
+
+## Monitoring entries
+
+Click any raffle in the list to open its detail view. You can see:
+
+- **Raffle metadata** — name, description, dates, required points, and category.
+- **Participant list** — all users who have entered the raffle.
+
+To retrieve raffle details programmatically:
+
+```http
+GET /api/sorteos/{id}
+Authorization: Bearer <token>
+```
+
+To list all raffles:
+
+```http
+GET /api/sorteos
+Authorization: Bearer <token>
+```
+
+## Finalizing a raffle
+
+<Warning>
+Finalization is irreversible. Once you finalize a raffle, the winner is permanently assigned and cannot be changed.
+</Warning>
+
+When the raffle period has ended, open the raffle detail view and click **Finalize**. The system randomly selects a winner from all valid entries and records the result.
+
+The underlying request:
+
+```http
+PUT /api/sorteos/final/{id}
+Authorization: Bearer <token>
+```
+
+The raffle detail view updates to show the winning participant after the request completes.

@@ -1,0 +1,127 @@
+---
+title: "Frontend development"
+description: "Angular 21+ application — structure, services, and development guide."
+---
+
+## Project structure
+
+The frontend lives in the `frontend/` directory:
+
+| Directory / File | Purpose |
+|---|---|
+| `src/app/views/` | Full-page components (auction, blind-auction, raffle, product, profile, admin, etc.) |
+| `src/app/components/` | Reusable components (header, footer, filter, product-item, product-details, expert-comments) |
+| `src/app/services/` | Angular services for HTTP communication |
+| `src/app/app.routes.ts` | Application routing configuration |
+| `proxy.conf.json` | Dev proxy that forwards `/api/*` to the backend |
+
+## Angular 21 standalone components
+
+All components use the **standalone** pattern — no `NgModule` declarations. Templates use Angular's new built-in control flow syntax:
+
+```html
+@if (auction) {
+  <app-product-details [auction]="auction" />
+}
+
+@for (item of items; track item.id) {
+  <app-product-item [item]="item" />
+}
+```
+
+Avoid the legacy `*ngIf` and `*ngFor` directives in any new code.
+
+## Environment configuration
+
+The app uses two environment files to switch the API base URL:
+
+<Tabs>
+  <Tab title="Production">
+    **`src/environments/environment.ts`**
+
+    ```typescript
+    export const environment = {
+      production: true,
+      apiUrl: 'https://<your-render-backend>.onrender.com'
+    };
+    ```
+  </Tab>
+  <Tab title="Development">
+    **`src/environments/environment.development.ts`**
+
+    ```typescript
+    export const environment = {
+      production: false,
+      apiUrl: 'http://localhost:8080'
+    };
+    ```
+  </Tab>
+</Tabs>
+
+`ng serve` automatically uses `environment.development.ts`. The production build (`ng build`) uses `environment.ts`.
+
+## Dev proxy configuration
+
+`proxy.conf.json` forwards all `/api/*` requests from the Angular dev server to the Spring Boot backend:
+
+```json
+{
+  "/api": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
+```
+
+This means you call `/api/subastas` in your service code and the proxy handles routing to `http://localhost:8080/api/subastas` during development — no CORS issues.
+
+## Running the dev server
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+The app is available at `http://localhost:4200` and hot-reloads on file changes.
+
+## Angular services
+
+All services in `src/app/services/` communicate with the backend REST API or manage client-side state:
+
+| Service | Responsibility |
+|---|---|
+| `auth.service.ts` | User login, registration, JWT storage and retrieval for regular users |
+| `auth.expert.service.ts` | Login and JWT management for expert workers |
+| `admin.guard.ts` | Route guard that protects `/admin` routes; redirects unauthenticated users |
+| `auction.service.ts` | CRUD operations for traditional and blind auctions |
+| `raffle.service.ts` | CRUD operations for raffles |
+| `product.service.ts` | Fetches a single item's detail data |
+| `comment.service.ts` | Retrieves and submits expert comments on auction items |
+| `create-auction.service.ts` | Handles auction creation including `multipart/form-data` file upload |
+| `user.service.ts` | User profile reads and updates |
+| `expert.service.ts` | Expert-specific data (e.g., assigned items) |
+| `admin.service.ts` | Admin operations (user management, raffle control) |
+
+### JWT in HTTP requests
+
+`auth.service.ts` and `auth.expert.service.ts` store tokens in `localStorage`. Services attach the token to requests using an HTTP interceptor or by reading from the service:
+
+```typescript
+const headers = new HttpHeaders({
+  Authorization: `Bearer ${this.authService.getToken()}`
+});
+```
+
+## Routing
+
+All routes are defined in `src/app/app.routes.ts`. Admin routes are protected by `admin.guard.ts`:
+
+```typescript
+{
+  path: 'admin',
+  component: AdminComponent,
+  canActivate: [adminGuard]
+}
+```

@@ -1,0 +1,203 @@
+---
+title: "Workers API"
+description: "Endpoints for managing expert and admin worker accounts."
+---
+
+Workers are internal staff accounts used to manage auctions and raffles, add expert valuations, and administer the platform. Two roles exist:
+
+- **Expert** (`rolTrabajador: false`) — can add comments and valuations to auctions.
+- **Admin** (`rolTrabajador: true`) — has additional platform management privileges.
+
+## Register worker
+
+`POST /api/trabajadores`
+
+Creates a new worker account.
+
+### Request body
+
+<ParamField body="nombreUsuario" type="string" required>
+  Unique username for the worker.
+</ParamField>
+
+<ParamField body="correoElectronico" type="string" required>
+  Worker email address.
+</ParamField>
+
+<ParamField body="contraseña" type="string" required>
+  Password.
+</ParamField>
+
+<ParamField body="rolTrabajador" type="boolean" required>
+  `true` for admin role, `false` for expert role.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/trabajadores \
+  --header 'Authorization: Bearer <admin-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "expert_maria",
+    "correoElectronico": "maria@bidco.com",
+    "contraseña": "securePass123",
+    "rolTrabajador": false
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Update worker
+
+`PUT /api/trabajadores`
+
+Updates an existing worker's account information.
+
+### Request body
+
+Accepts the same fields as `TrabajadorCreateDTO`.
+
+<ParamField body="nombreUsuario" type="string">
+  New username.
+</ParamField>
+
+<ParamField body="correoElectronico" type="string">
+  New email address.
+</ParamField>
+
+<ParamField body="contraseña" type="string">
+  New password.
+</ParamField>
+
+<ParamField body="rolTrabajador" type="boolean">
+  Updated role. `true` for admin, `false` for expert.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PUT \
+  --url http://localhost:8080/api/trabajadores \
+  --header 'Authorization: Bearer <admin-token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "expert_maria",
+    "correoElectronico": "maria.updated@bidco.com",
+    "contraseña": "newPass456",
+    "rolTrabajador": false
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get worker by ID
+
+`GET /api/trabajadores/{id}`
+
+Returns a worker's profile by their ID.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Worker ID.
+</ParamField>
+
+### Response
+
+<ResponseField name="trabajadorId" type="number">
+  Unique worker ID.
+</ResponseField>
+
+<ResponseField name="nombreUsuario" type="string">
+  Username.
+</ResponseField>
+
+<ResponseField name="correoElectronico" type="string">
+  Email address.
+</ResponseField>
+
+<ResponseField name="rolTrabajador" type="boolean">
+  `true` for admin, `false` for expert.
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/trabajadores/3 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Find worker by username
+
+`GET /api/trabajadores/buscar`
+
+Looks up a worker by their username.
+
+### Query parameters
+
+<ParamField query="nombreUsuario" type="string" required>
+  The username to search for.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/trabajadores/buscar?nombreUsuario=expert_maria' \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Worker login
+
+`POST /api/trabajadores/login`
+
+Authenticates a worker and returns a JWT token.
+
+### Request body
+
+<ParamField body="nombreUsuario" type="string" required>
+  Worker username.
+</ParamField>
+
+<ParamField body="contraseña" type="string" required>
+  Worker password.
+</ParamField>
+
+### Response
+
+<ResponseField name="token" type="string">
+  JWT Bearer token. Pass this as `Authorization: Bearer <token>` on subsequent requests.
+</ResponseField>
+
+<Tip>
+Worker tokens are separate from user tokens. Use this token when calling endpoints that require worker privileges, such as `POST /api/comentarios` or `PUT /api/sorteos/final/{id}`.
+</Tip>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/trabajadores/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "expert_maria",
+    "contraseña": "securePass123"
+  }'
+```
+
+</CodeGroup>

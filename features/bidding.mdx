@@ -1,0 +1,92 @@
+---
+title: "Bidding system"
+description: "How bids work across traditional auctions, blind auctions, and raffles."
+---
+
+BidCo has two distinct bid types: `Puja` for auctions and `PujaSorteo` for raffles. Both share a common structure — a participant, a commitment amount, and a timestamp — but they operate under different rules.
+
+## Auction bids vs raffle entries
+
+| | Auction bid (`Puja`) | Raffle entry (`PujaSorteo`) |
+|---|---|---|
+| **Currency** | Balance (`saldo`) | Points (`puntos`) |
+| **Minimum** | Must exceed current highest bid | Must meet `puntosNecesarios` |
+| **Visibility** | Public (traditional) or hidden (blind) | Hidden until finalization |
+| **Winner flag** | `ganadora` set to `true` on finalization | Winner stored in `sorteo.ganador` |
+| **Multiple submissions** | Allowed; only highest counts | Allowed; each entry is independent |
+
+## Auction bids (Puja)
+
+When you place a bid on a traditional or blind auction, the platform creates a `Puja` record with the following fields:
+
+| Field | Description |
+|---|---|
+| `pujaID` | Unique bid identifier |
+| `importe` | Bid amount (BigDecimal) |
+| `fecha` | Timestamp of the bid |
+| `ganadora` | Set to `true` if this bid wins on finalization |
+| `pujador` | The user who placed the bid |
+| `subasta` | The auction this bid belongs to |
+
+### Bid rules
+
+- Your `importe` must be strictly higher than the current highest bid for **traditional auctions**
+- For **blind auctions**, you can submit any amount above `precioInicial`; your bid is not compared to others until finalization
+- You must have sufficient `saldo` (balance) to cover your bid amount
+
+### Checking the current highest bid
+
+```http
+GET /api/pujas/mayor/{subastaId}
+Authorization: Bearer <token>
+```
+
+This returns the current winning `Puja` for the given auction ID. Use this before placing a bid on a traditional auction to ensure your `importe` is high enough.
+
+## Raffle entries (PujaSorteo)
+
+When you enter a raffle, the platform creates a `PujaSorteo` record:
+
+| Field | Description |
+|---|---|
+| `pujaSorteoID` | Unique entry identifier |
+| `puntos` | Points committed to this entry |
+| `fecha` | Timestamp of the entry |
+| `pujador` | The user who submitted the entry |
+| `sorteo` | The raffle this entry belongs to |
+
+### Entry rules
+
+- Your committed `puntos` must be equal to or greater than the raffle's `puntosNecesarios`
+- You must have enough `puntos` in your account to cover the commitment
+- Entering a raffle deducts the committed points immediately
+
+## Bid anonymity
+
+You can hide your identity on all bids by enabling **Anonymous bids** in your privacy settings.
+
+When `privacidadAnonimoPujas` is enabled:
+- Your `nombreUsuario` is replaced with an anonymous label in bid histories
+- Other participants cannot identify you as the bidder
+- The platform still records your identity internally for winner determination
+
+Navigate to **Profile → Privacy** to toggle this setting.
+
+## Viewing your bids
+
+The **My Bids** page at **/my-bids** shows every auction you have placed a bid on. From here you can:
+
+- Track the current status of each auction
+- See whether any of your bids hold the `ganadora` flag
+- Identify auctions that have closed and their outcomes
+
+<Note>
+  **/my-bids** shows auctions you have bid on, not individual bid records. If you placed multiple bids on one auction, it appears once in the list.
+</Note>
+
+## Related pages
+
+- [Traditional auctions](/features/auctions) — open bidding mechanics
+- [Blind auctions](/features/blind-auctions) — sealed-bid mechanics
+- [Raffles](/features/raffles) — points-based entry system
+- [User accounts](/features/user-accounts) — managing balance and points

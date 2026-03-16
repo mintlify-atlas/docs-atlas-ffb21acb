@@ -1,0 +1,156 @@
+---
+title: "Bids API"
+description: "Endpoints for placing and retrieving bids on auctions."
+---
+
+## Place bid
+
+`POST /api/pujas`
+
+Places a bid on an auction. The bid amount must exceed the current highest bid for normal auctions. For blind auctions, all bids are hidden until the auction is finalized.
+
+### Request body
+
+<ParamField body="importe" type="number" required>
+  Bid amount (BigDecimal). Must be positive.
+</ParamField>
+
+<ParamField body="usuarioId" type="number" required>
+  ID of the user placing the bid.
+</ParamField>
+
+<ParamField body="subastaId" type="number" required>
+  ID of the auction to bid on.
+</ParamField>
+
+### Response
+
+Returns a `PujaResponseDTO`.
+
+<ResponseField name="pujaID" type="number">
+  Unique bid ID.
+</ResponseField>
+
+<ResponseField name="fecha" type="string">
+  Timestamp when the bid was placed.
+</ResponseField>
+
+<ResponseField name="importe" type="number">
+  Bid amount.
+</ResponseField>
+
+<ResponseField name="ganadora" type="boolean">
+  `true` if this is the winning bid. Set when the auction is finalized.
+</ResponseField>
+
+<ResponseField name="pujador" type="object">
+  The user who placed the bid.
+  <Expandable title="properties">
+    <ResponseField name="usuarioId" type="number">User ID.</ResponseField>
+    <ResponseField name="nombreUsuario" type="string">Username.</ResponseField>
+    <ResponseField name="correoElectronico" type="string">Email address.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="subasta" type="object">
+  Summary of the auction the bid belongs to.
+  <Expandable title="properties">
+    <ResponseField name="subastaID" type="number">Auction ID.</ResponseField>
+    <ResponseField name="nombreArticulo" type="string">Item name.</ResponseField>
+    <ResponseField name="precioInicial" type="number">Starting price.</ResponseField>
+    <ResponseField name="fechaFinal" type="string">Auction end date.</ResponseField>
+    <ResponseField name="subastaNormal" type="boolean">Auction type flag.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/pujas \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "importe": 200.00,
+    "usuarioId": 42,
+    "subastaId": 7
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get bid by ID
+
+`GET /api/pujas/{id}`
+
+Returns a single bid by its ID.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Bid ID.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/pujas/15 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Get highest bid for an auction
+
+`GET /api/pujas/mayor/{subastaId}`
+
+Returns the current highest bid for a given auction.
+
+### Path parameters
+
+<ParamField path="subastaId" type="number" required>
+  Auction ID.
+</ParamField>
+
+<Note>
+For blind auctions, individual bid amounts are hidden until the auction is finalized. Use this endpoint to check the current top bid on normal auctions.
+</Note>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/pujas/mayor/7 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Get auctions a user has bid on
+
+`GET /api/pujas/subastas-usuario/{usuarioId}`
+
+Returns a list of all auctions on which a user has placed at least one bid.
+
+### Path parameters
+
+<ParamField path="usuarioId" type="number" required>
+  User ID.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/pujas/subastas-usuario/42 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>

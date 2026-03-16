@@ -1,0 +1,83 @@
+---
+title: "Raffles"
+description: "Points-based prize draws where users spend accumulated points to enter."
+---
+
+Raffles are prize draws managed by platform experts. Instead of money, you enter a raffle by committing points you have earned through platform activity. The winner is selected from all valid entries when the raffle closes.
+
+## How raffles work
+
+A raffle (`Sorteo`) is created by a platform expert (`Trabajador`) with a specific item, entry period, and a minimum points requirement (`puntosNecesarios`). Users who have enough points can submit an entry during the active period.
+
+<Info>
+  Points (`puntos`) are separate from your account balance (`saldo`). Balance is used for auction bids; points are earned through platform activity and spent exclusively on raffle entries. Spending points on a raffle does not affect your balance.
+</Info>
+
+## Raffle fields
+
+Each raffle contains:
+
+| Field | Description |
+|---|---|
+| `sorteoID` | Unique raffle identifier |
+| `nombreArticulo` | Name of the prize item |
+| `descripcion` | Item description |
+| `fechaInicio` | Raffle start date |
+| `fechaFin` | Raffle end date |
+| `puntosNecesarios` | Minimum points required to enter |
+| `puntosFinales` | Total points committed across all entries |
+| `categoria` | Item category |
+| `imagen` | Item image |
+| `trabajador` | Expert who created the raffle |
+| `ganador` | Winner (set on finalization) |
+
+## Entering a raffle
+
+Navigate to **/raffle** to browse open raffles, then open a specific raffle at **/raffle/product/:id**.
+
+To enter:
+
+1. Check that your `puntos` balance meets or exceeds `puntosNecesarios`
+2. Choose the number of points you want to commit
+3. Submit your entry — this creates a `PujaSorteo` record with your `puntos`, `pujador`, `sorteo`, and a `fecha` timestamp
+
+Each `PujaSorteo` entry represents one raffle entry. You may submit multiple entries to a single raffle.
+
+## Points system
+
+You accumulate `puntos` by participating on the platform. Points have no monetary equivalent — they exist solely as a currency for raffle entries.
+
+- Your current `puntos` balance is displayed on your **Profile** page
+- Entering a raffle deducts the committed points from your total
+- Points cannot be refunded after submission
+
+## Categories
+
+Raffles use the same four categories as auctions:
+
+| Category | Description |
+|---|---|
+| `moda` | Fashion and apparel |
+| `tecnologia` | Technology and electronics |
+| `hogar` | Home and household items |
+| `juguetes` | Toys and games |
+
+## Raffle finalization
+
+When `fechaFin` passes, a platform administrator closes the raffle by calling:
+
+```http
+PUT /api/sorteos/final/{id}
+Authorization: Bearer <token>
+```
+
+The platform selects a winner from all submitted `PujaSorteo` entries and writes the winning user's ID to the `ganador` field on the `Sorteo` record.
+
+<Note>
+  Committing more points to a raffle may increase your chances of winning, depending on how the platform weighs entries. Check the raffle details page for any specific rules set by the expert who created it.
+</Note>
+
+## Related pages
+
+- [Bidding system](/features/bidding) — how raffle entries compare to auction bids
+- [User accounts](/features/user-accounts) — managing your points balance

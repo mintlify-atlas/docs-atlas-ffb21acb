@@ -1,0 +1,85 @@
+---
+title: "API overview"
+description: "BidCo REST API — authentication, base URL, and conventions."
+---
+
+BidCo exposes a REST API for auction and raffle management. All endpoints are prefixed with `/api` and accept and return JSON unless otherwise noted.
+
+## Base URL
+
+| Environment | URL |
+|-------------|-----|
+| Local development | `http://localhost:8080/api` |
+| Production | `https://your-render-url/api` |
+
+## Authentication
+
+BidCo uses JWT Bearer tokens for authentication. Most write operations and profile endpoints require a valid token.
+
+### How to get a token
+
+Call either login endpoint with valid credentials. Both return a JSON object containing your token.
+
+- Users: `POST /api/usuarios/login`
+- Workers: `POST /api/trabajadores/login`
+
+<CodeGroup>
+
+```bash User login
+curl --request POST \
+  --url http://localhost:8080/api/usuarios/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "alice",
+    "contraseña": "secret123"
+  }'
+```
+
+```bash Worker login
+curl --request POST \
+  --url http://localhost:8080/api/trabajadores/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombreUsuario": "expert01",
+    "contraseña": "secret123"
+  }'
+```
+
+</CodeGroup>
+
+Both endpoints return:
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+### Sending the token
+
+Include the token in the `Authorization` header on every authenticated request:
+
+```bash
+curl --request GET \
+  --url http://localhost:8080/api/usuarios/42 \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+```
+
+## Content types
+
+| Use case | Content-Type |
+|----------|--------------|
+| Most requests | `application/json` |
+| Creating an auction (includes image upload) | `multipart/form-data` |
+
+## Error responses
+
+| Status | Meaning |
+|--------|---------|
+| `400 Bad Request` | Validation failed or malformed request body |
+| `404 Not Found` | The requested resource does not exist |
+| `500 Internal Server Error` | Unexpected server-side error |
+
+<Note>
+Error response bodies vary by endpoint. Check the specific endpoint documentation for details on error payloads.
+</Note>

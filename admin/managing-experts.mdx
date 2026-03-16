@@ -1,0 +1,96 @@
+---
+title: "Managing experts"
+description: "Create and manage expert accounts that can review and comment on auction items."
+---
+
+The **Experts** section at `/admin/expertos` lets you create worker accounts for experts and moderators. Experts can log in at `/expert` and add valuation comments to auction items.
+
+<Info>
+`rolTrabajador=false` means **Admin** — full dashboard access. `rolTrabajador=true` means **Expert/Moderator** — can comment on auctions and create raffles, but cannot access the admin dashboard.
+</Info>
+
+## Creating an expert account
+
+<Steps>
+  <Step title="Navigate to the experts page">
+    From the **Admin** dashboard, click **Expertos** in the sidebar or go directly to `/admin/expertos`.
+  </Step>
+
+  <Step title="Open the create form">
+    Click **Add expert**. Fill in the following fields.
+
+    | Field | Description |
+    |---|---|
+    | `nombreUsuario` | Unique username for the expert |
+    | `correoElectronico` | Expert's email address |
+    | `contraseña` | Initial password |
+    | `rolTrabajador` | Set to `true` to assign the Expert/Moderator role |
+  </Step>
+
+  <Step title="Submit the form">
+    Click **Save**. The dashboard sends the following request:
+
+    ```http
+    POST /api/trabajadores
+    Authorization: Bearer <token>
+    Content-Type: application/json
+
+    {
+      "nombreUsuario": "expert_ana",
+      "correoElectronico": "ana@bidco.com",
+      "contraseña": "securepassword",
+      "rolTrabajador": true
+    }
+    ```
+
+    The new expert account appears in the list once the request succeeds.
+  </Step>
+
+  <Step title="Share credentials with the expert">
+    Send the expert their `nombreUsuario` and initial `contraseña`. They log in at `/expert` to access their account.
+  </Step>
+</Steps>
+
+## Finding an expert account
+
+You can look up a worker account by ID or by username.
+
+<Tabs>
+  <Tab title="By ID">
+    ```http
+    GET /api/trabajadores/{id}
+    Authorization: Bearer <token>
+    ```
+  </Tab>
+  <Tab title="By username">
+    ```http
+    GET /api/trabajadores/buscar?nombreUsuario=expert_ana
+    Authorization: Bearer <token>
+    ```
+  </Tab>
+</Tabs>
+
+## What experts can do
+
+After an expert logs in at `/expert`, they can:
+
+- **View auction items** listed on the platform.
+- **Add valuation comments** to any auction item. Each comment includes a text body and a `precio_estimado` (estimated value).
+
+```http
+POST /api/comentarios
+Authorization: Bearer <expert-token>
+Content-Type: application/json
+
+{
+  "productoId": 42,
+  "texto": "This item is in excellent condition with original packaging.",
+  "precio_estimado": 350.00
+}
+```
+
+Comments posted by experts appear on the auction product page and are visible to all users.
+
+<Note>
+Experts cannot access the `/admin` dashboard. Only workers with `rolTrabajador=false` (Admin role) can log in at `/admin/login` and use the admin panel.
+</Note>

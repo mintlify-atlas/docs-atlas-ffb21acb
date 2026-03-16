@@ -1,0 +1,358 @@
+---
+title: "Auctions API"
+description: "Endpoints for creating, browsing, filtering, and finalizing auctions."
+---
+
+## Create auction
+
+`POST /api/subastas`
+
+Creates a new auction. This endpoint uses `multipart/form-data` with two parts: a JSON description of the auction and an optional image file.
+
+<Warning>
+This is the only endpoint that requires `multipart/form-data` instead of `application/json`. Do not set `Content-Type` manually — let your HTTP client set the boundary automatically.
+</Warning>
+
+### Form parts
+
+<ParamField body="subasta" type="string" required>
+  JSON-encoded auction data (`SubastaCreateDTO`). See fields below.
+</ParamField>
+
+<ParamField body="imagen" type="file">
+  Image file for the auction item.
+</ParamField>
+
+### `subasta` JSON fields
+
+<ParamField body="nombreArticulo" type="string" required>
+  Name of the item being auctioned.
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Detailed description of the item.
+</ParamField>
+
+<ParamField body="precioInicial" type="number" required>
+  Starting bid price (BigDecimal).
+</ParamField>
+
+<ParamField body="fechaInicial" type="string" required>
+  Auction start date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField body="fechaFinal" type="string" required>
+  Auction end date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField body="subastaNormal" type="boolean" required>
+  `true` for a normal (open) auction, `false` for a blind auction.
+</ParamField>
+
+<ParamField body="categoria" type="string">
+  Item category.
+</ParamField>
+
+<ParamField body="creadorId" type="number" required>
+  ID of the user creating the auction.
+</ParamField>
+
+### Response
+
+Returns a `SubastaResponseDTO`.
+
+<ResponseField name="subastaID" type="number">
+  Unique auction ID.
+</ResponseField>
+
+<ResponseField name="nombreArticulo" type="string">
+  Item name.
+</ResponseField>
+
+<ResponseField name="descripcion" type="string">
+  Item description.
+</ResponseField>
+
+<ResponseField name="precioInicial" type="number">
+  Starting bid price.
+</ResponseField>
+
+<ResponseField name="precioFinal" type="number">
+  Final sale price (set when the auction is finalized).
+</ResponseField>
+
+<ResponseField name="fechaInicial" type="string">
+  Start date.
+</ResponseField>
+
+<ResponseField name="fechaFinal" type="string">
+  End date.
+</ResponseField>
+
+<ResponseField name="subastaNormal" type="boolean">
+  `true` for normal auction, `false` for blind auction.
+</ResponseField>
+
+<ResponseField name="categoria" type="string">
+  Item category.
+</ResponseField>
+
+<ResponseField name="imagen" type="string">
+  URL of the uploaded item image.
+</ResponseField>
+
+<ResponseField name="ganador" type="number">
+  ID of the winning user. `null` until the auction is finalized.
+</ResponseField>
+
+<ResponseField name="creador" type="object">
+  The user who created the auction.
+  <Expandable title="properties">
+    <ResponseField name="usuarioId" type="number">User ID.</ResponseField>
+    <ResponseField name="nombreUsuario" type="string">Username.</ResponseField>
+    <ResponseField name="correoElectronico" type="string">Email address.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:8080/api/subastas \
+  --header 'Authorization: Bearer <token>' \
+  --form 'subasta={"nombreArticulo":"Vintage Watch","descripcion":"1960s Swiss movement","precioInicial":150.00,"fechaInicial":"2026-04-01","fechaFinal":"2026-04-15","subastaNormal":true,"categoria":"Watches","creadorId":42};type=application/json' \
+  --form 'imagen=@/path/to/watch.jpg'
+```
+
+</CodeGroup>
+
+---
+
+## Get auction by ID
+
+`GET /api/subastas/{id}`
+
+Returns a single auction with full details, including bids and expert comments.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Auction ID.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:8080/api/subastas/7
+```
+
+</CodeGroup>
+
+---
+
+## Finalize auction
+
+`PUT /api/subastas/final/{id}`
+
+Closes the auction and assigns a winner based on the highest bid.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  Auction ID to finalize.
+</ParamField>
+
+<Warning>
+This action is irreversible. The auction will be closed and the winning bid will be marked.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl --request PUT \
+  --url http://localhost:8080/api/subastas/final/7 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Filter auctions by type
+
+`GET /api/subastas/filtrar`
+
+Returns auctions filtered by type (normal or blind).
+
+### Query parameters
+
+<ParamField query="normal" type="boolean" required>
+  `true` to return normal auctions, `false` for blind auctions.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtrar?normal=true'
+```
+
+</CodeGroup>
+
+---
+
+## Filter auctions by creator
+
+`GET /api/subastas/filtrar-creador`
+
+Returns all auctions created by a specific user.
+
+### Query parameters
+
+<ParamField query="id" type="number" required>
+  ID of the user whose auctions to retrieve.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtrar-creador?id=42' \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Filter normal auctions
+
+`GET /api/subastas/filtro-normal`
+
+Returns normal (open-bid) auctions matching the given filter criteria.
+
+### Query parameters (FiltroDTO)
+
+<ParamField query="categoria" type="string">
+  Filter by item category.
+</ParamField>
+
+<ParamField query="precioMin" type="number">
+  Minimum starting price.
+</ParamField>
+
+<ParamField query="precioMax" type="number">
+  Maximum starting price.
+</ParamField>
+
+<ParamField query="fechaInicio" type="string">
+  Filter auctions starting on or after this date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField query="fechaFin" type="string">
+  Filter auctions ending on or before this date (`YYYY-MM-DD`).
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtro-normal?categoria=Watches&precioMax=500'
+```
+
+</CodeGroup>
+
+---
+
+## Filter blind auctions
+
+`GET /api/subastas/filtro-ciega`
+
+Returns blind auctions matching the given filter criteria. Accepts the same `FiltroDTO` query parameters as [Filter normal auctions](#filter-normal-auctions).
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtro-ciega?categoria=Art&precioMin=100'
+```
+
+</CodeGroup>
+
+---
+
+## Filter user's own auctions
+
+`GET /api/subastas/filtro-mis-subastas`
+
+Returns auctions created by the authenticated user, with optional filter criteria.
+
+### Query parameters
+
+<ParamField query="id" type="number" required>
+  ID of the user.
+</ParamField>
+
+Also accepts the same `FiltroDTO` parameters (`categoria`, `precioMin`, `precioMax`, `fechaInicio`, `fechaFin`).
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtro-mis-subastas?id=42&categoria=Watches' \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Filter auctions the user has bid on
+
+`GET /api/subastas/filtro-mis-pujas`
+
+Returns auctions on which the specified user has placed at least one bid, with optional filter criteria.
+
+### Query parameters
+
+<ParamField query="id" type="number" required>
+  ID of the user.
+</ParamField>
+
+Also accepts the same `FiltroDTO` parameters (`categoria`, `precioMin`, `precioMax`, `fechaInicio`, `fechaFin`).
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtro-mis-pujas?id=42' \
+  --header 'Authorization: Bearer <token>'
+```
+
+</CodeGroup>
+
+---
+
+## Search auctions by name
+
+`GET /api/subastas/filtro-nombre`
+
+Searches auctions by item name, with optional additional filter criteria.
+
+### Query parameters
+
+<ParamField query="searchTerm" type="string" required>
+  Text to search for in auction item names.
+</ParamField>
+
+Also accepts the same `FiltroDTO` parameters (`categoria`, `precioMin`, `precioMax`, `fechaInicio`, `fechaFin`).
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:8080/api/subastas/filtro-nombre?searchTerm=watch&categoria=Watches'
+```
+
+</CodeGroup>
